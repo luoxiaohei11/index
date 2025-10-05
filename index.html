@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8"/>
+    <title>欢迎来到我的网站！！！</title>
+    <style>
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            text-align: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        #a {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        textarea {
+            resize: none;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 10px;
+            font-family: inherit;
+        }
+        h1 {
+            color: #2c3e50;
+        }
+        h2 {
+            color: #3498db;
+        }
+        form {
+            background-color: white;
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: left;
+        }
+        label {
+            display: inline-block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        input[type="radio"], input[type="checkbox"] {
+            margin-right: 5px;
+        }
+        .form-group {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .submit-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            display: block;
+            margin: 30px auto 0;
+        }
+        .submit-btn:hover {
+            background-color: #2980b9;
+        }
+        .other-input {
+            margin-top: 10px;
+            display: none;
+        }
+        .message {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            display: none;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .local-save-btn {
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 14px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-right: 10px;
+        }
+        .local-save-btn:hover {
+            background-color: #27ae60;
+        }
+        .button-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .marquee-container {
+            overflow: hidden;
+            width: 100%;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            padding: 10px 0;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        marquee {
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="marquee-container">
+        <marquee>感谢您为我做评价！</marquee>
+    </div>
+    
+    <h2>请结合<strong>实际</strong>完成下面的问题:</h2>
+    
+    <form id="evaluationForm" action="save_data.php" method="post">
+        <div class="form-group">
+            <label>性别：</label><br>
+            <input type="radio" name="gender" id="gender1" value="男"> 
+            <label for="gender1">男</label>
+
+            <input type="radio" name="gender" id="gender2" value="女"> 
+            <label for="gender2">女</label>
+
+            <input type="radio" name="gender" id="gender3" value="其他"> 
+            <label for="gender3">其他</label> 
+        </div>
+
+        <div class="form-group">
+            <label for="relationship">与我的关系：</label>
+            <input type="text" id="relationship" name="relationship" placeholder="请输入您与我的关系">
+        </div>
+
+        <div class="form-group">
+            <label>您印象中的我：</label><br>
+            <input type="checkbox" name="impression[]" id="impression1" value="外向">
+            <label for="impression1">外向</label>
+            
+            <input type="checkbox" name="impression[]" id="impression2" value="内向">
+            <label for="impression2">内向</label>
+            
+            <input type="checkbox" name="impression[]" id="impression3" value="活泼">
+            <label for="impression3">活泼</label>
+            
+            <input type="checkbox" name="impression[]" id="impression4" value="文静">
+            <label for="impression4">文静</label>
+            
+            <input type="checkbox" name="impression[]" id="impression5" value="其他" onchange="toggleOtherInput()">
+            <label for="impression5">其他</label>
+            
+            <input type="text" id="otherImpression" name="other_impression" class="other-input" placeholder="请填写其他印象">
+        </div>
+
+        <div class="form-group">
+            <label for="description">对我的描述：</label>
+            <textarea id="description" name="description" cols="30" rows="5" placeholder="填写1~3句话即可"></textarea>
+        </div>
+        
+        <div id="message" class="message"></div>
+        
+        <div class="button-container">
+            <button type="button" class="local-save-btn" onclick="saveToLocal()">保存到本地</button>
+            <button type="submit" class="submit-btn">提交到服务器</button>
+        </div>
+    </form>
+
+    <script>
+        // 显示/隐藏其他印象输入框
+        function toggleOtherInput() {
+            const otherCheckbox = document.getElementById('impression5');
+            const otherInput = document.getElementById('otherImpression');
+            
+            if (otherCheckbox.checked) {
+                otherInput.style.display = 'block';
+            } else {
+                otherInput.style.display = 'none';
+                otherInput.value = '';
+            }
+        }
+        
+        // 保存到本地存储
+        function saveToLocal() {
+            // 获取表单数据
+            const form = document.getElementById('evaluationForm');
+            const formData = new FormData(form);
+            
+            // 构建数据对象
+            const data = {
+                gender: formData.get('gender'),
+                relationship: formData.get('relationship'),
+                impression: formData.getAll('impression[]'),
+                other_impression: formData.get('other_impression'),
+                description: formData.get('description'),
+                timestamp: new Date().toLocaleString()
+            };
+            
+            // 保存到本地存储
+            let savedData = JSON.parse(localStorage.getItem('evaluationData') || '[]');
+            savedData.push(data);
+            localStorage.setItem('evaluationData', JSON.stringify(savedData));
+            
+            // 显示成功消息
+            showMessage('数据已成功保存到本地！', 'success');
+        }
+        
+        // 显示消息
+        function showMessage(text, type) {
+            const messageElement = document.getElementById('message');
+            messageElement.textContent = text;
+            messageElement.className = `message ${type}`;
+            messageElement.style.display = 'block';
+            
+            // 3秒后隐藏消息
+            setTimeout(() => {
+                messageElement.style.display = 'none';
+            }, 3000);
+        }
+        
+        // 表单提交处理
+        document.getElementById('evaluationForm').addEventListener('submit', function(e) {
+            // 这里可以添加表单验证
+            const gender = document.querySelector('input[name="gender"]:checked');
+            const relationship = document.getElementById('relationship').value;
+            
+            if (!gender) {
+                e.preventDefault();
+                showMessage('请选择性别！', 'error');
+                return;
+            }
+            
+            if (!relationship.trim()) {
+                e.preventDefault();
+                showMessage('请填写您与我的关系！', 'error');
+                return;
+            }
+            
+            // 如果验证通过，表单会正常提交到save_data.php
+        });
+    </script>
+</body>
+</html>
